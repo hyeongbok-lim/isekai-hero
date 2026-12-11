@@ -912,7 +912,7 @@ const curBoss=()=>DG?['b','t','w','g'].includes(DG.type):isBoss(S.st);
 const monName=st=>(isBoss(st)?'보스 · ':'')+TIER[Math.min(4,loopOf(st))]+KIND[kindOf(st)];
 const SR=()=>scene.getBoundingClientRect();
 const uPx=()=>parseFloat(getComputedStyle(scene).getPropertyValue('--u'))||2;
-const buzz=ms=>{if(!S.vib)return;const H=CAP('Haptics');if(H){try{H.impact({style:ms>=40?'HEAVY':ms>=20?'MEDIUM':'LIGHT'}).catch(()=>{})}catch(e){}return}if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
+const buzz=ms=>{if(!S.vib)return;const H=CAP('Haptics');if(H){try{(ms>=40?H.vibrate({duration:ms+40}):H.impact({style:ms>=20?'HEAVY':'MEDIUM'})).catch(()=>{})}catch(e){}return}if(navigator.vibrate)try{navigator.vibrate(ms)}catch(e){}};
 function setMon(k,ai,boss,name,big,fr){
   curKind=k;acc=ACC[ai];mFrames=fr||monFrames(k,ai,boss);monEl.src=mFrames[0];
   monEl.className='spr px mon'+(boss?' boss':'')+(k>=0&&FLOAT(k)?' float':'');monEl.style.setProperty('--acc',acc);
