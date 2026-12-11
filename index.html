@@ -44,7 +44,7 @@ html.native input,html.native textarea{-webkit-user-select:text;user-select:text
 </header>
 
 <style>
-.scene{position:relative;width:100%;aspect-ratio:16/11;max-height:60vh;overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer;background:#05070d;border-bottom:2px solid var(--line);--p:3;--u:2px;--bu:2.5px;--gnd:90px}
+.scene{position:relative;width:100%;aspect-ratio:16/11;max-height:60vh;overflow:hidden;touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;cursor:pointer;background:#05070d;border-bottom:2px solid var(--line);--p:3;--u:2px;--bu:2.5px;--gnd:90px}
 .stage{position:absolute;inset:0}
 #bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center bottom}
 .fog{position:absolute;left:-50%;right:-50%;bottom:18%;height:30%;pointer-events:none;opacity:.35;background:radial-gradient(40% 50% at 30% 60%,var(--fog,#6a8aa0),transparent 70%),radial-gradient(35% 40% at 75% 50%,var(--fog,#6a8aa0),transparent 70%);animation:drift 18s linear infinite alternate}
@@ -1065,7 +1065,10 @@ function attack(ev){
   if(combo%100===0&&fever<=0){fever=10;$('scene').classList.add('fever');banner('FEVER TIME!','relic','10초 · 피해 ×3 · 금화 ×2');sfx('fanfare');flash(.7,'#ffd04a')}
   heroAtk(heroEl,10);strike(comboM());tutEvent('tap');
 }
-scene.addEventListener('click',attack);
+/* 전투 화면: 누르는 순간 공격 · 연타 중 손가락이 조금 움직여도 화면이 스크롤되지 않게 */
+scene.addEventListener('pointerdown',e=>{if(e.button>0)return;if(e.cancelable)e.preventDefault();attack(e)});
+scene.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+scene.addEventListener('contextmenu',e=>e.preventDefault());
 scene.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();attack()}});
 $('retry').addEventListener('click',()=>{if(DG){dgEnd();return}S.farm=false;S.st++;S.k=0;spawn()});
 
@@ -1345,6 +1348,9 @@ function musStop(){
 function bgmBtn(){const b=$('bgmBtn');b.classList.toggle('off',!S.bgm);b.setAttribute('aria-label',S.bgm?'배경음악 끄기':'배경음악 켜기')}
 $('bgmBtn').addEventListener('click',()=>{S.bgm=!S.bgm;bgmBtn();if(S.bgm){musStart();toast('배경음악 · '+(MUS.cur?MUS.cur.n:''))}else musStop()});
 document.addEventListener('pointerdown',()=>musStart(),{once:true});
+/* iOS: 소리는 손을 뗄 때(touchend) 켜지는 경우가 있어 한 번 더 깨움 */
+const audioWake=()=>{try{if(!AC){if(S.bgm)musStart()}else if(AC.state!=='running')AC.resume()}catch(e){}};
+document.addEventListener('touchend',audioWake,{passive:true});document.addEventListener('click',audioWake);
 document.addEventListener('keydown',()=>musStart(),{once:true});
 document.addEventListener('visibilitychange',()=>{if(!AC)return;if(document.hidden)AC.suspend();else AC.resume()});
 
@@ -2030,7 +2036,7 @@ const TUT=[
  {t:'금화로 검사 레벨을 올려라',sub:'검사 탭의 레벨업 버튼',sel:'#h .buy',tab:'h',done:()=>S.hl>=3},
  {t:'동료 탭에서 용병 검사와 계약하라',sub:'동료는 쉬지 않고 자동으로 싸운다',sel:'#a0 .buy',tab:'a',done:()=>S.al[0]>=1},
  {t:'광폭화 스킬을 눌러 보라',sub:'스킬은 쓰고 나면 재사용 시간이 돈다',sel:'#sk0',done:()=>S.st_.skill>=1},
- {t:'장비·펫·던전·임무는 아래 탭에서',sub:'탭 줄을 옆으로 밀면 더 있다 · 이제 마음껏 싸워라',sel:'#tabs',done:()=>NOW()>tutT+6000}
+ {t:'장비·펫·던전·임무는 아래 탭에서',sub:'아래 두 줄 탭에 모두 있다 · 이제 마음껏 싸워라',sel:'#tabs',done:()=>NOW()>tutT+6000}
 ];
 function tutEvent(){}
 function tutTick(){
@@ -2045,6 +2051,8 @@ function tutTick(){
   const below=r.bottom+90<innerHeight;tutBox.style.top=(below?r.bottom+12:Math.max(8,r.top-80))+'px';
 }
 setInterval(tutTick,300);
+addEventListener('scroll',()=>{if(S.tut<TUT.length)tutTick()},{passive:true});
+if(S.tut===0)try{scrollTo(0,0)}catch(e){}
 
 /* ================= loop ================= */
 let last=performance.now(),ui=0,tick=0,ft=0,ht=0,gt=0;
