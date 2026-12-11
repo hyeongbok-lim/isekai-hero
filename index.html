@@ -2033,7 +2033,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now(
 let tutT=NOW(),tutBox=null;
 const TUT=[
  {t:'몬스터를 탭해서 베어라',sub:'빠르게 연타하면 콤보 보너스',sel:'#scene',done:()=>S.st_.tap>=5},
- {t:'금화로 검사 레벨을 올려라',sub:'검사 탭의 레벨업 버튼',sel:'#h .buy',tab:'h',done:()=>S.hl>=3},
+ {t:'금화로 검사 레벨을 올려라',sub:'검사 탭의 레벨업 버튼',sel:'#h .buy',tab:'h',done:()=>S.hl>=2},
  {t:'동료 탭에서 용병 검사와 계약하라',sub:'동료는 쉬지 않고 자동으로 싸운다',sel:'#a0 .buy',tab:'a',done:()=>S.al[0]>=1},
  {t:'광폭화 스킬을 눌러 보라',sub:'스킬은 쓰고 나면 재사용 시간이 돈다',sel:'#sk0',done:()=>S.st_.skill>=1},
  {t:'장비·펫·던전·임무는 아래 탭에서',sub:'아래 두 줄 탭에 모두 있다 · 이제 마음껏 싸워라',sel:'#tabs',done:()=>NOW()>tutT+6000}
